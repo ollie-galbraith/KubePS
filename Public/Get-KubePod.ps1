@@ -117,7 +117,7 @@ Function Get-KubePod
                             "metadata.name=$Pod"               # fieldSelector
                         ).GetAwaiter().GetResult().Items
                     }
-                ElseIf($AllNamespaces -or ([String]::IsNullOrEmpty($Label) -eq $False))
+                ElseIf($AllNamespaces)
                     {
                         Write-Verbose "Retrieving pods in all namespaces."
                         $Pods = [k8s.CoreV1OperationsExtensions]::ListPodForAllNamespacesAsync(
@@ -130,7 +130,13 @@ Function Get-KubePod
                     }
                 Else
                     {
-                        Write-Verbose "Retrieving pods in namespace '$Namespace'."
+                        $VerboseMsg = "Retrieving pods in namespace '$Namespace'."
+                        If([String]::IsNullOrEmpty($Label) -eq $False)
+                            {
+                                $VerboseMsg = "Retrieving pods in namespace '$Namespace' with label '$Label'"
+                            }
+
+                        Write-Verbose $VerboseMsg
                         $Pods = [k8s.CoreV1OperationsExtensions]::ListNamespacedPodAsync(
                             $Script:KubePSDirectClient.CoreV1, # Client
                             $Namespace,                        # Namespace
@@ -152,6 +158,8 @@ Function Get-KubePod
                             {
                                 Continue
                             }
+
+                        Write-Verbose "Pod $($PodItem.Metadata.Name) retrieved from $($PodItem.Metadata.NamespaceProperty) namespace"
 
                         If($FullOutput)
                             {

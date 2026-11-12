@@ -140,6 +140,7 @@ Function Get-KubeLog
                     {
                         $PodName = $PodItem.Metadata.Name
                         $PodNamespace = $PodItem.Metadata.NamespaceProperty
+
                         If([string]::IsNullOrWhiteSpace($PodNamespace))
                             {
                                 $PodNamespace = $Namespace
@@ -158,6 +159,8 @@ Function Get-KubeLog
 
                         ForEach($ContainerName in $Containers)
                             {
+                                Write-Verbose "Getting logs from container '$ContainerName' in '$PodName' pod."
+
                                 $TaillinesParameter = If($TailLines -eq 0) { [System.Type]::Missing } Else { [int]$TailLines }
 
                                 $LogStreamArguments = [object[]]@(
