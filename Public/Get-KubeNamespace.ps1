@@ -27,7 +27,7 @@ function Get-KubeNamespace
             [string]$Namespace
         )
 
-        $Namespaces = [k8s.CoreV1OperationsExtensions]::ListNamespaceAsync($Script:KubePSDirectClient.CoreV1).GetAwaiter().GetResult().Items
+        $Namespaces = [k8s.CoreV1OperationsExtensions]::ListNamespaceAsync((Get-KubeClient).CoreV1).GetAwaiter().GetResult().Items
 
         foreach ($Item in $Namespaces) {
             If(-not [string]::IsNullOrEmpty($Namespace) -and $Item.Metadata.Name -notmatch $Namespace)

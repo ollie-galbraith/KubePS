@@ -91,7 +91,7 @@ Function Get-KubePod
                         Try
                             {
                                 $Pods = @([k8s.CoreV1OperationsExtensions]::ReadNamespacedPodAsync(
-                                    $Script:KubePSDirectClient.CoreV1, # Client
+                                    (Get-KubeClient).CoreV1,           # Client
                                     $Pod,                              # Pod name
                                     $Namespace                         # Namespace
                                 ).GetAwaiter().GetResult())
@@ -111,7 +111,7 @@ Function Get-KubePod
                         Write-Verbose "Retrieving pod '$Pod' in all namespaces"
 
                         $Pods = [k8s.CoreV1OperationsExtensions]::ListPodForAllNamespacesAsync(
-                            $Script:KubePSDirectClient.CoreV1, # Client
+                            (Get-KubeClient).CoreV1,           # Client
                             $null,                             # allowWatchBookmarks
                             $null,                             # continueParameter
                             "metadata.name=$Pod"               # fieldSelector
@@ -121,7 +121,7 @@ Function Get-KubePod
                     {
                         Write-Verbose "Retrieving pods in all namespaces."
                         $Pods = [k8s.CoreV1OperationsExtensions]::ListPodForAllNamespacesAsync(
-                            $Script:KubePSDirectClient.CoreV1, # Client
+                            (Get-KubeClient).CoreV1,           # Client
                             $null,                             # allowWatchBookmarks
                             $null,                             # continueParameter
                             $null,                             # fieldSelector
@@ -138,7 +138,7 @@ Function Get-KubePod
 
                         Write-Verbose $VerboseMsg
                         $Pods = [k8s.CoreV1OperationsExtensions]::ListNamespacedPodAsync(
-                            $Script:KubePSDirectClient.CoreV1, # Client
+                            (Get-KubeClient).CoreV1,           # Client
                             $Namespace,                        # Namespace
                             $null,                             # allowWatchBookmarks
                             $null,                             # continueParameter

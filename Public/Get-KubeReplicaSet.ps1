@@ -69,7 +69,7 @@ Function Get-KubeReplicaSet
 
         Process
             {
-                $ReplicaSets = [k8s.AppsV1OperationsExtensions]::ListNamespacedReplicaSetAsync($Script:KubePSDirectClient.AppsV1, $Namespace).GetAwaiter().GetResult().Items
+                $ReplicaSets = [k8s.AppsV1OperationsExtensions]::ListNamespacedReplicaSetAsync((Get-KubeClient).AppsV1, $Namespace).GetAwaiter().GetResult().Items
                 ForEach($ReplicaSetItem in $ReplicaSets)
                     {
                         If(([string]::IsNullOrEmpty($ReplicaSet) -eq $False) -and ($ReplicaSetRegexed -eq $False) -and ($ReplicaSetItem.Metadata.Name -ne $ReplicaSet))

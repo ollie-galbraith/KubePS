@@ -28,14 +28,14 @@ Function Get-PodMetrics
                     {
                         Write-Verbose "Retrieving pod metrics in all namespaces."
                         $Metrics = [k8s.KubernetesMetricsExtensions]::GetKubernetesPodsMetricsAsync(
-                            $Script:KubePSDirectClient         # Client
+                            (Get-KubeClient)                   # Client
                         ).GetAwaiter().GetResult().Items
                     }
                 Else
                     {
                         Write-Verbose "Retrieving pod metrics in namespace '$Namespace'."
                         $Metrics = [k8s.KubernetesMetricsExtensions]::GetKubernetesPodsMetricsByNamespaceAsync(
-                            $Script:KubePSDirectClient,        # Client
+                            (Get-KubeClient),                  # Client
                             $Namespace                         # Namespace
                         ).GetAwaiter().GetResult().Items
                     }

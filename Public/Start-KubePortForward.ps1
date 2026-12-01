@@ -107,7 +107,7 @@ Function Start-KubePortForward
                                 $NetworkStream             = $TcpClient.GetStream()
                                 Try
                                     {
-                                        $PodStream = [k8s.CoreV1OperationsExtensions]::ConnectGetNamespacedPodPortforwardAsync($Script:KubePSDirectClient.CoreV1, $PodName, $Namespace, $RemotePort).GetAwaiter().GetResult()
+                                        $PodStream = [k8s.CoreV1OperationsExtensions]::ConnectGetNamespacedPodPortforwardAsync((Get-KubeClient).CoreV1, $PodName, $Namespace, $RemotePort).GetAwaiter().GetResult()
                                         $ToPod     = $NetworkStream.CopyToAsync($PodStream)
                                         $ToLocal   = $PodStream.CopyToAsync($NetworkStream)
                                         [System.Threading.Tasks.Task]::WhenAny($ToPod, $ToLocal).GetAwaiter().GetResult() | Out-Null

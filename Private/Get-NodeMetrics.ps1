@@ -23,7 +23,7 @@ Function Get-NodeMetrics
             {
                 Write-Verbose "Retrieving node metrics."
                 $Metrics = [k8s.KubernetesMetricsExtensions]::GetKubernetesNodesMetricsAsync(
-                    $Script:KubePSDirectClient         # Client
+                    (Get-KubeClient)                   # Client
                 ).GetAwaiter().GetResult().Items
             }
         Catch [k8s.Autorest.HttpOperationException]
@@ -38,7 +38,7 @@ Function Get-NodeMetrics
 
         # Allocatable capacity is needed to express usage as a percentage, matching 'kubectl top node'.
         $Allocatable = @{}
-        $NodeItems = [k8s.CoreV1OperationsExtensions]::ListNodeAsync($Script:KubePSDirectClient.CoreV1).GetAwaiter().GetResult().Items
+        $NodeItems = [k8s.CoreV1OperationsExtensions]::ListNodeAsync((Get-KubeClient).CoreV1).GetAwaiter().GetResult().Items
         ForEach($NodeItem in $NodeItems)
             {
                 $Allocatable[$NodeItem.Metadata.Name] = $NodeItem.Status.Allocatable

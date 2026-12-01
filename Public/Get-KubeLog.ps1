@@ -164,7 +164,7 @@ Function Get-KubeLog
                                 $TaillinesParameter = If($TailLines -eq 0) { [System.Type]::Missing } Else { [int]$TailLines }
 
                                 $LogStreamArguments = [object[]]@(
-                                    $Script:KubePSDirectClient.CoreV1,         # Client
+                                    (Get-KubeClient).CoreV1,                   # Client
                                     [string]$PodName,                          # name
                                     [string]$PodNamespace,                     # namespace
                                     [string]$ContainerName,                    # container

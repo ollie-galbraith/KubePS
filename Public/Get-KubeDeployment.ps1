@@ -69,7 +69,7 @@ Function Get-KubeDeployment
 
         Process
             {
-                $Deployments = [k8s.AppsV1OperationsExtensions]::ListNamespacedDeploymentAsync($Script:KubePSDirectClient.AppsV1, $Namespace).GetAwaiter().GetResult().Items
+                $Deployments = [k8s.AppsV1OperationsExtensions]::ListNamespacedDeploymentAsync((Get-KubeClient).AppsV1, $Namespace).GetAwaiter().GetResult().Items
                 ForEach($DeploymentItem in $Deployments)
                     {
                         If(([string]::IsNullOrEmpty($Deployment) -eq $false) -and ($DeploymentRegexed -eq $False) -and ($DeploymentItem.Metadata.Name -ne $Deployment))

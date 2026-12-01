@@ -8,4 +8,12 @@ ForEach($File in $PrivateMembers)
 
 Export-ModuleMember -Function $PublicMembers
 
-Get-KubeClient
+# Warm the client cache. Commands call Get-KubeClient themselves, so a failure here is recoverable.
+Try
+    {
+        Get-KubeClient | Out-Null
+    }
+Catch
+    {
+        Write-Warning "KubePS: could not initialise the Kubernetes client: $_"
+    }

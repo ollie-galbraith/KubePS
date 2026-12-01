@@ -32,7 +32,7 @@ Function Get-KubeNode
         [System.Collections.Generic.List[object]]$Results = @()
 
         $NodeRegexed = -not [string]::IsNullOrEmpty($Node) -and [System.Text.RegularExpressions.Regex]::Escape($Node) -ne $Node
-        $NodeItems = [k8s.CoreV1OperationsExtensions]::ListNodeAsync($Script:KubePSDirectClient.CoreV1).GetAwaiter().GetResult().Items
+        $NodeItems = [k8s.CoreV1OperationsExtensions]::ListNodeAsync((Get-KubeClient).CoreV1).GetAwaiter().GetResult().Items
         ForEach($NodeItem in $NodeItems)
             {
                 If(([string]::IsNullOrEmpty($Node) -eq $False) -and ($NodeRegexed -eq $False) -and ($NodeItem.Metadata.Name -ne $Node))

@@ -66,11 +66,11 @@ Function Get-KubeNodeDescription
                 ForEach($NodeName in $NodeNames)
                     {
                         $NodeItem = [k8s.CoreV1OperationsExtensions]::ReadNodeAsync(
-                            $Script:KubePSDirectClient.CoreV1,
+                            (Get-KubeClient).CoreV1,
                             $NodeName
                         ).GetAwaiter().GetResult()
                         $Pods = [k8s.CoreV1OperationsExtensions]::ListPodForAllNamespacesAsync(
-                            $Script:KubePSDirectClient.CoreV1,
+                            (Get-KubeClient).CoreV1,
                             $null,
                             $null,
                             "spec.nodeName=$NodeName"
@@ -140,7 +140,7 @@ Function Get-KubeNodeDescription
                         Try
                             {
                                 $LeaseItem = [k8s.CoordinationV1OperationsExtensions]::ReadNamespacedLeaseAsync(
-                                    $Script:KubePSDirectClient.CoordinationV1,
+                                    (Get-KubeClient).CoordinationV1,
                                     $NodeName,
                                     'kube-node-lease'
                                 ).GetAwaiter().GetResult()
@@ -158,7 +158,7 @@ Function Get-KubeNodeDescription
                                 If($_.Exception.Response.StatusCode -ne [System.Net.HttpStatusCode]::NotFound) { Throw }
                             }
                         $Events = [k8s.CoreV1OperationsExtensions]::ListEventForAllNamespacesAsync(
-                            $Script:KubePSDirectClient.CoreV1,
+                            (Get-KubeClient).CoreV1,
                             $null,
                             $null,
                             "involvedObject.name=$NodeName,involvedObject.kind=Node"

@@ -46,11 +46,7 @@ Function Get-KubeClient
                 Return $Script:KubePSDirectClient
             }
 
-        If($null -ne $Script:KubePSDirectClient)
-            {
-                $Script:KubePSDirectClient.Dispose()
-            }
-
+        # Build the replacement client before touching the cached one, so a failure leaves the existing client usable.
         If([string]::IsNullOrWhiteSpace($ContextStamp))
             {
                 $Configuration = [k8s.KubernetesClientConfiguration]::BuildDefaultConfig()
@@ -60,7 +56,16 @@ Function Get-KubeClient
                 $KubeConfig = Get-KubeConfig
                 $Configuration = [k8s.KubernetesClientConfiguration]::BuildConfigFromConfigObject($KubeConfig, $ContextStamp, $null)
             }
-        $Script:KubePSDirectClient = [k8s.Kubernetes]::new($Configuration)
+        $NewClient = [k8s.Kubernetes]::new($Configuration)
+
+        If($null -ne $Script:KubePSDirectClient)
+            {
+                $Script:KubePSDirectClient.Dispose()
+            }
+
+        $Script:KubePSDirectClient = $NewClient
         $Script:KubePSDirectConfigStamp = $ConfigStamp
         $Script:KubePSDirectContextStamp = $ContextStamp
+
+        Return $Script:KubePSDirectClient
     }
