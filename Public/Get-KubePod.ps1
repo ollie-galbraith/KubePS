@@ -41,50 +41,10 @@ Function Get-KubePod
             [switch]$AllNamespaces
         )
 
-        # DynamicParam
-        #     {
-        #         $DynamicParameterDictionary = [System.Management.Automation.RuntimeDefinedParameterDictionary]::new()
-
-        #         $NewDynamicParams = @{
-        #             DynamicParameterDictionary = $DynamicParameterDictionary
-        #         }
-
-        #         $Namespaces = Get-KubeNamespace
-        #         $Nodes = Get-KubeNode
-
-        #         $ParamList = @(
-        #             @{
-        #                 ParameterName    = 'Namespace'
-        #                 ParameterType    = ([string])
-        #                 DefaultValue     = $Script:SelectedNamespace
-        #                 Mandatory        = $False
-        #                 ValidateSet      = [array]$Namespaces.Name
-        #                 HelpMessage      = 'The namespace to query. Required unless -AllNamespaces is used.'
-        #                 Position         = 1
-        #             },
-        #             @{
-        #                 ParameterName    = 'Node'
-        #                 ParameterType    = ([string])
-        #                 Mandatory        = $False
-        #                 ValidateSet      = [array]$Nodes.Name
-        #                 HelpMessage      = 'The Nodes to query'
-        #                 Position         = 1
-        #             }
-        #         )
-
-        #         ForEach($Param in $ParamList)
-        #             {
-        #                 Add-DynamicParameter @NewDynamicParams @Param
-        #             }
-        #         Return $DynamicParameterDictionary
-        #     }
-        
         Begin
             {
                 [System.Collections.Generic.List[object]]$Output = @()
-                # $Namespace = $DynamicParameterDictionary['Namespace'].Value
-                # $Node = $DynamicParameterDictionary['Node'].Value
-            
+
                 If((-not $AllNamespaces -and ([String]::IsNullOrEmpty($Label))) -and [string]::IsNullOrWhiteSpace($Namespace))
                     {
                         Write-Error 'One of -Namespace, -Label or -AllNamespaces must be specified.' -Category InvalidArgument

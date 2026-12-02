@@ -10,10 +10,20 @@ This is the KubePS equivalent of 'kubectl top pod' and requires metrics-server (
 ```
 Get-KubePodMetric
 
+	[-Containers     <System.Management.Automation.SwitchParameter[ ]>]
+	[-Watch          <System.Management.Automation.SwitchParameter[ ]>]
 	[-Pod                                           <System.String[ ]>]
+	[-Namespace                                     <System.String[ ]>]
+	[-RefreshSeconds                                <System.Double[ ]>]
+	[<CommonParameters>]
+
+
+Get-KubePodMetric
+
 	[-Containers     <System.Management.Automation.SwitchParameter[ ]>]
 	[-AllNamespaces  <System.Management.Automation.SwitchParameter[ ]>]
 	[-Watch          <System.Management.Automation.SwitchParameter[ ]>]
+	[-Pod                                           <System.String[ ]>]
 	[-RefreshSeconds                                <System.Double[ ]>]
 	[<CommonParameters>]
 
@@ -65,6 +75,19 @@ Output one row per container instead of per pod.
 | --------- | -------------------------------------------- |
 | Type      | System.Management.Automation.SwitchParameter |
 | Mandatory | False                                        |
+
+
+#### -Namespace
+
+The namespace to query. Required unless -AllNamespaces is used.
+
+|                   |                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------ |
+| Type              | System.String                                                                              |
+| Mandatory         | False                                                                                      |
+| DefaultValue      | $Script:SelectedNamespace                                                                  |
+| ValidateScript    | <pre><code class="language-powershell">\{ $\_ -in (Get-CachedKubeNamespace) }</code></pre> |
+| ParameterSetNames | SpecificNamespaces                                                                         |
 
 
 #### -Pod

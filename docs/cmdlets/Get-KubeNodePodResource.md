@@ -10,7 +10,8 @@ This helper wraps the detailed node description objects and returns only the pod
 ```
 Get-KubeNodePodResource
 
-	[-Pod <System.String[][ ]>]
+	[-Pod  <System.String[][ ]>]
+	[-Node <System.String[][ ]>]
 	[<CommonParameters>]
 
 ```
@@ -42,7 +43,21 @@ Get-KubeNodeDescription -Node worker-1 | Select-Object -ExpandProperty NonTermin
 
 ### Parameters
 
+#### -Node
+
+The name of the node to retrieve non-terminated pods for.
+
+|                |                                                                                       |
+| -------------- | ------------------------------------------------------------------------------------- |
+| Type           | System.String[]                                                                       |
+| Mandatory      | False                                                                                 |
+| ValidateScript | <pre><code class="language-powershell">\{ $\_ -in (Get-CachedKubeNode) }</code></pre> |
+
+
 #### -Pod
+
+The pod(s) to retrieve
+
 |           |                 |
 | --------- | --------------- |
 | Type      | System.String[] |

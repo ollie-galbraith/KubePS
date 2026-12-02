@@ -5,6 +5,18 @@
 Sets the default namespace used by KubePS for commands that accept a namespace implicitly, making the current session operate within a single target namespace by default.
 This command updates the module-scoped selected namespace value and is used by commands such as Get-Pod, Get-Deployment, and Get-Log when no explicit namespace is supplied.
 
+---
+
+```
+Set-KubeSelectedNamespace
+
+	[-Namespace <System.String[ ]>]
+	[<CommonParameters>]
+
+```
+
+---
+
 ### Source Code
 [Set-KubeSelectedNamespace.ps1](../Public/Set-KubeSelectedNamespace.ps1)
 
@@ -25,4 +37,18 @@ Get-KubePod
 ```powershell
 Get-KubeSelectedNamespace
 # Confirms which namespace is currently selected for the session.
-```
+```
+
+---
+
+### Parameters
+
+#### -Namespace
+
+The Kubernetes namespace to set as default
+
+|                |                                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------ |
+| Type           | System.String                                                                              |
+| Mandatory      | False                                                                                      |
+| ValidateScript | <pre><code class="language-powershell">\{ $\_ -in (Get-CachedKubeNamespace) }</code></pre> |

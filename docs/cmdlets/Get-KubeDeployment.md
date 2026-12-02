@@ -12,6 +12,7 @@ Get-KubeDeployment
 
 	[-FullOutput <System.Management.Automation.SwitchParameter[ ]>]
 	[-Deployment                                <System.String[ ]>]
+	[-Namespace                                 <System.String[ ]>]
 	[<CommonParameters>]
 
 ```
@@ -61,3 +62,15 @@ Return the full Kubernetes deployment objects.
 | --------- | -------------------------------------------- |
 | Type      | System.Management.Automation.SwitchParameter |
 | Mandatory | False                                        |
+
+
+#### -Namespace
+
+The namespace to set as the context for retrieving deployments.
+
+|                |                                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------ |
+| Type           | System.String                                                                              |
+| Mandatory      | False                                                                                      |
+| DefaultValue   | $Script:SelectedNamespace                                                                  |
+| ValidateScript | <pre><code class="language-powershell">\{ $\_ -in (Get-CachedKubeNamespace) }</code></pre> |

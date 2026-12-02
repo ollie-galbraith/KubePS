@@ -17,6 +17,7 @@ Get-KubeLog
 	[-Follow     <System.Management.Automation.SwitchParameter[ ]>]
 	[-AsString   <System.Management.Automation.SwitchParameter[ ]>]
 	[-Label                                     <System.String[ ]>]
+	[-Namespace                                 <System.String[ ]>]
 	[-Container                                 <System.String[ ]>]
 	[<CommonParameters>]
 
@@ -30,6 +31,7 @@ Get-KubeLog
 	[-Follow     <System.Management.Automation.SwitchParameter[ ]>]
 	[-AsString   <System.Management.Automation.SwitchParameter[ ]>]
 	[-Pod                                       <System.String[ ]>]
+	[-Namespace                                 <System.String[ ]>]
 	[-Container                                 <System.String[ ]>]
 	[<CommonParameters>]
 
@@ -104,8 +106,20 @@ The label to filter pods by.
 |                   |               |
 | ----------------- | ------------- |
 | Type              | System.String |
-| Mandatory         | False         |
+| Mandatory         | True          |
 | ParameterSetNames | Label         |
+
+
+#### -Namespace
+
+The namespace to retrieve logs for.
+
+|                |                                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------ |
+| Type           | System.String                                                                              |
+| Mandatory      | False                                                                                      |
+| DefaultValue   | $Script:SelectedNamespace                                                                  |
+| ValidateScript | <pre><code class="language-powershell">\{ $\_ -in (Get-CachedKubeNamespace) }</code></pre> |
 
 
 #### -Pod
@@ -115,7 +129,7 @@ The pod to retrieve logs for.
 |                   |               |
 | ----------------- | ------------- |
 | Type              | System.String |
-| Mandatory         | False         |
+| Mandatory         | True          |
 | ParameterSetNames | Pod           |
 
 

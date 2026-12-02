@@ -28,38 +28,6 @@ Function Get-KubeNodeAllocatedResource
             [string[]]$Node
         )
 
-        # DynamicParam
-        #     {
-        #         $DynamicParameterDictionary = [System.Management.Automation.RuntimeDefinedParameterDictionary]::new()
-
-        #         $NewDynamicParams = @{
-        #             DynamicParameterDictionary = $DynamicParameterDictionary
-        #         }
-
-        #         $Nodes = Get-KubeNode
-
-        #         $ParamList = @(
-        #             @{
-        #                 ParameterName                   = 'Node'
-        #                 ParameterType                   = ([string[]])
-        #                 Mandatory                       = $True
-        #                 ValidateSet                     = [array]$Nodes.Name
-        #                 Alias                           = 'Name'
-        #                 ValueFromPipeline               = $True
-        #                 ValueFromPipelineByPropertyName = $True
-        #                 HelpMessage                     = 'The name of the node to retrieve allocated resources for.'
-        #                 Position                        = 0
-        #                 ParameterSetName                = 'Node'
-        #             }
-        #         )
-
-        #         ForEach($Param in $ParamList)
-        #             {
-        #                 Add-DynamicParameter @NewDynamicParams @Param
-        #             }
-        #         Return $DynamicParameterDictionary
-        #     }
-
         Begin
             {
                 [System.Collections.Generic.List[string]]$NodeNames = @()

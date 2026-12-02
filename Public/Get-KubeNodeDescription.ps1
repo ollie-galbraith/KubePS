@@ -28,38 +28,6 @@ Function Get-KubeNodeDescription
             [string[]]$Node
         )
 
-        # DynamicParam
-        #     {
-        #         $DynamicParameterDictionary = [System.Management.Automation.RuntimeDefinedParameterDictionary]::new()
-
-        #         $NewDynamicParams = @{
-        #             DynamicParameterDictionary = $DynamicParameterDictionary
-        #         }
-
-        #         $Nodes = Get-KubeNode
-
-        #         $ParamList = @(
-        #             @{
-        #                 ParameterName                   = 'Node'
-        #                 ParameterType                   = ([string[]])
-        #                 Mandatory                       = $True
-        #                 ValidateSet                     = [array]$Nodes.Name
-        #                 Alias                           = 'Name'
-        #                 ValueFromPipeline               = $True
-        #                 ValueFromPipelineByPropertyName = $True
-        #                 HelpMessage                     = 'The node to describe'
-        #                 Position                        = 1
-        #                 ParameterSetName                = 'Node'
-        #             }
-        #         )
-
-        #         ForEach($Param in $ParamList)
-        #             {
-        #                 Add-DynamicParameter @NewDynamicParams @Param
-        #             }
-        #         Return $DynamicParameterDictionary
-        #     }
-
         Begin
             {
                 [System.Collections.Generic.List[object]]$NodeNames = @()

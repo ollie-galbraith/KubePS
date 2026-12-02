@@ -10,8 +10,8 @@ This is the KubePS equivalent of 'kubectl top node' and requires metrics-server 
 ```
 Get-KubeNodeMetric
 
-	[-Node                                          <System.String[ ]>]
 	[-Watch          <System.Management.Automation.SwitchParameter[ ]>]
+	[-Node                                          <System.String[ ]>]
 	[-RefreshSeconds                                <System.Double[ ]>]
 	[<CommonParameters>]
 
@@ -48,10 +48,11 @@ Get-KubeNodeMetric -Watch -RefreshSeconds 2
 
 The node name or regular expression to match.
 
-|           |               |
-| --------- | ------------- |
-| Type      | System.String |
-| Mandatory | False         |
+|                |                                                                                          |
+| -------------- | ---------------------------------------------------------------------------------------- |
+| Type           | System.String                                                                            |
+| Mandatory      | False                                                                                    |
+| ValidateScript | <pre><code class="language-powershell">\{ (Get-CachedKubeNode) -match $\_ }</code></pre> |
 
 
 #### -RefreshSeconds

@@ -33,40 +33,8 @@ Function Get-KubePodImage
             [Switch]$ExcludeSystem
         )
 
-        # DynamicParam
-        #     {
-        #         $DynamicParameterDictionary = [System.Management.Automation.RuntimeDefinedParameterDictionary]::new()
-
-        #         $NewDynamicParams = @{
-        #             DynamicParameterDictionary = $DynamicParameterDictionary
-        #         }
-
-        #         $Namespaces = Get-KubeNamespace
-
-        #         $ParamList = @(
-        #             @{
-        #                 ParameterName    = 'Namespace'
-        #                 ParameterType    = ([string])
-        #                 DefaultValue     = $Script:SelectedNamespace
-        #                 Mandatory        = $False
-        #                 ValidateSet      = [array]$Namespaces.Name
-        #                 HelpMessage      = 'The namespace to set as the context for retrieving container images.'
-        #                 Position         = 1
-        #                 ParameterSetName = 'Namespace'
-        #             }
-        #         )
-
-        #         ForEach($Param in $ParamList)
-        #             {
-        #                 Add-DynamicParameter @NewDynamicParams @Param
-        #             }
-        #         Return $DynamicParameterDictionary
-        #     }
-
         Begin
-            {
-                # $Namespace = $DynamicParameterDictionary['Namespace'].Value
-            }
+            {}
 
         Process
             {

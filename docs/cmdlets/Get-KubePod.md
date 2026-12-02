@@ -10,10 +10,21 @@ This is the primary pod discovery command in KubePS and is used by log retrieval
 ```
 Get-KubePod
 
-	[-Pod                                          <System.String[ ]>]
-	[-Label                                        <System.String[ ]>]
 	[-FullOutput    <System.Management.Automation.SwitchParameter[ ]>]
 	[-AllNamespaces <System.Management.Automation.SwitchParameter[ ]>]
+	[-Pod                                          <System.String[ ]>]
+	[-Label                                        <System.String[ ]>]
+	[-Node                                         <System.String[ ]>]
+	[<CommonParameters>]
+
+
+Get-KubePod
+
+	[-FullOutput    <System.Management.Automation.SwitchParameter[ ]>]
+	[-Pod                                          <System.String[ ]>]
+	[-Label                                        <System.String[ ]>]
+	[-Namespace                                    <System.String[ ]>]
+	[-Node                                         <System.String[ ]>]
 	[<CommonParameters>]
 
 ```
@@ -74,6 +85,30 @@ The label to filter pods by.
 | --------- | ------------- |
 | Type      | System.String |
 | Mandatory | False         |
+
+
+#### -Namespace
+
+The namespace to retrieve pods for.
+
+|                   |                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------ |
+| Type              | System.String                                                                              |
+| Mandatory         | False                                                                                      |
+| DefaultValue      | $Script:SelectedNamespace                                                                  |
+| ValidateScript    | <pre><code class="language-powershell">\{ $\_ -in (Get-CachedKubeNamespace) }</code></pre> |
+| ParameterSetNames | Default                                                                                    |
+
+
+#### -Node
+
+The node to retrieve pods for.
+
+|                |                                                                                       |
+| -------------- | ------------------------------------------------------------------------------------- |
+| Type           | System.String                                                                         |
+| Mandatory      | False                                                                                 |
+| ValidateScript | <pre><code class="language-powershell">\{ $\_ -in (Get-CachedKubeNode) }</code></pre> |
 
 
 #### -Pod

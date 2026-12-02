@@ -12,6 +12,7 @@ Get-KubeReplicaSet
 
 	[-All        <System.Management.Automation.SwitchParameter[ ]>]
 	[-ReplicaSet                                <System.String[ ]>]
+	[-Namespace                                 <System.String[ ]>]
 	[<CommonParameters>]
 
 ```
@@ -51,6 +52,18 @@ Include replica sets with zero desired replicas.
 | --------- | -------------------------------------------- |
 | Type      | System.Management.Automation.SwitchParameter |
 | Mandatory | False                                        |
+
+
+#### -Namespace
+
+The namespace to query. Required unless -AllNamespaces is used.
+
+|                |                                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------ |
+| Type           | System.String                                                                              |
+| Mandatory      | False                                                                                      |
+| DefaultValue   | $Script:SelectedNamespace                                                                  |
+| ValidateScript | <pre><code class="language-powershell">\{ $\_ -in (Get-CachedKubeNamespace) }</code></pre> |
 
 
 #### -ReplicaSet

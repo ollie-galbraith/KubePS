@@ -38,39 +38,9 @@ Function Get-KubePodMetric
             [Double]$RefreshSeconds = 0.5
         )
 
-        # DynamicParam
-        #     {
-        #         $DynamicParameterDictionary = [System.Management.Automation.RuntimeDefinedParameterDictionary]::new()
-
-        #         $NewDynamicParams = @{
-        #             DynamicParameterDictionary = $DynamicParameterDictionary
-        #         }
-
-        #         $Namespaces = Get-KubeNamespace
-
-        #         $ParamList = @(
-        #             @{
-        #                 ParameterName    = 'Namespace'
-        #                 ParameterType    = ([string])
-        #                 DefaultValue     = $Script:SelectedNamespace
-        #                 Mandatory        = $False
-        #                 ValidateSet      = [array]$Namespaces.Name
-        #                 HelpMessage      = 'The namespace to query. Required unless -AllNamespaces is used.'
-        #                 Position         = 1
-        #             }
-        #         )
-
-        #         ForEach($Param in $ParamList)
-        #             {
-        #                 Add-DynamicParameter @NewDynamicParams @Param
-        #             }
-        #         Return $DynamicParameterDictionary
-        #     }
-
         Begin
             {
                 [System.Collections.Generic.List[object]]$Output = @()
-                # $Namespace = $DynamicParameterDictionary['Namespace'].Value
 
                 If(-not $AllNamespaces -and [string]::IsNullOrWhiteSpace($Namespace))
                     {

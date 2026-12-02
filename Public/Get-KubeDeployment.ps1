@@ -31,40 +31,9 @@ Function Get-KubeDeployment
             [switch]$FullOutput
         )
 
-        # DynamicParam
-        #     {
-        #         $DynamicParameterDictionary = [System.Management.Automation.RuntimeDefinedParameterDictionary]::new()
-
-        #         $NewDynamicParams = @{
-        #             DynamicParameterDictionary = $DynamicParameterDictionary
-        #         }
-
-        #         $Namespaces = Get-KubeNamespace
-
-        #         $ParamList = @(
-        #             @{
-        #                 ParameterName    = 'Namespace'
-        #                 ParameterType    = ([string])
-        #                 DefaultValue     = $Script:SelectedNamespace
-        #                 Mandatory        = $False
-        #                 ValidateSet      = [array]$Namespaces.Name
-        #                 HelpMessage      = 'The namespace to set as the context for retrieving deployments.'
-        #                 Position         = 1
-        #                 ParameterSetName = 'Namespace'
-        #             }
-        #         )
-
-        #         ForEach($Param in $ParamList)
-        #             {
-        #                 Add-DynamicParameter @NewDynamicParams @Param
-        #             }
-        #         Return $DynamicParameterDictionary
-        #     }
-
         Begin
             {
                 [System.Collections.Generic.List[object]]$Output = @()
-                # $Namespace = $DynamicParameterDictionary['Namespace'].Value
                 If([string]::IsNullOrWhiteSpace($Namespace))
                     {
                         Write-Error 'Specify -Namespace or use Set-KubeSelectedNamespace.' -Category InvalidArgument

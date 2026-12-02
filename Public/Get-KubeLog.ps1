@@ -50,35 +50,6 @@ Function Get-KubeLog
             [switch]$AsString
         )
 
-        # DynamicParam
-        #     {
-        #         $DynamicParameterDictionary = [System.Management.Automation.RuntimeDefinedParameterDictionary]::new()
-
-        #         $NewDynamicParams = @{
-        #             DynamicParameterDictionary = $DynamicParameterDictionary
-        #         }
-
-        #         $Namespaces = Get-KubeNamespace
-
-        #         $ParamList = @(
-        #             @{
-        #                 ParameterName    = 'Namespace'
-        #                 ParameterType    = ([string])
-        #                 DefaultValue     = $Script:SelectedNamespace
-        #                 Mandatory        = $False
-        #                 ValidateSet      = [array]$Namespaces.Name
-        #                 HelpMessage      = 'The namespace to set as the context for retrieving pod logs.'
-        #                 Position         = 3
-        #             }
-        #         )
-
-        #         ForEach($Param in $ParamList)
-        #             {
-        #                 Add-DynamicParameter @NewDynamicParams @Param
-        #             }
-        #         Return $DynamicParameterDictionary
-        #     }
-
         Begin
             {
                 If($AsString -and $Follow)
@@ -97,8 +68,6 @@ Function Get-KubeLog
 
         Process
             {
-                # $Namespace = $DynamicParameterDictionary['Namespace'].Value
-
                 $GetPodParams = @{
                     FullOutput = $True
                 }

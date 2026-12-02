@@ -10,6 +10,7 @@ This command binds local listeners, creates the Kubernetes port-forward session,
 ```
 Start-KubePortForward
 
+	[-Namespace    <System.String[ ]>]
 	[-LocalPort     <System.Int32[ ]>]
 	[-RemotePort    <System.Int32[ ]>]
 	[-Addresses  <System.String[][ ]>]
@@ -46,6 +47,9 @@ Start-KubePortForward -Pod api -LocalPort 8080 -RemotePort 80
 ### Parameters
 
 #### -Addresses
+
+The IP addresses to bind the local port to.
+
 |              |                 |
 | ------------ | --------------- |
 | Type         | System.String[] |
@@ -54,6 +58,9 @@ Start-KubePortForward -Pod api -LocalPort 8080 -RemotePort 80
 
 
 #### -LocalPort
+
+The local port to forward.
+
 |               |              |
 | ------------- | ------------ |
 | Type          | System.Int32 |
@@ -61,7 +68,22 @@ Start-KubePortForward -Pod api -LocalPort 8080 -RemotePort 80
 | ValidateRange | 0, 65535     |
 
 
+#### -Namespace
+
+The pod namespace.
+
+|                |                                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------ |
+| Type           | System.String                                                                              |
+| Mandatory      | False                                                                                      |
+| DefaultValue   | $Script:SelectedNamespace                                                                  |
+| ValidateScript | <pre><code class="language-powershell">\{ $\_ -in (Get-CachedKubeNamespace) }</code></pre> |
+
+
 #### -RemotePort
+
+The remote port to forward to.
+
 |               |              |
 | ------------- | ------------ |
 | Type          | System.Int32 |
