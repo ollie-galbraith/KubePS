@@ -17,54 +17,60 @@ Function Get-KubePodMetric
             Get-KubePodMetric -AllNamespaces | Sort-Object Memory -Descending | Select-Object -First 5
             # Finds the five pods using the most memory across every namespace.
         #>
-        [CmdletBinding(DefaultParameterSetName='Default')]
+        [CmdletBinding(DefaultParameterSetName = 'Default')]
         param(
-            [Parameter(Mandatory=$False, Position = 0, HelpMessage = 'The pod name or regular expression to match.')]
+            [Parameter(Mandatory = $False, Position = 0, HelpMessage = 'The pod name or regular expression to match.')]
             [String]$Pod,
-            [Parameter(Mandatory=$False, Position = 2, HelpMessage = 'Output one row per container instead of per pod.')]
+            [Parameter(Mandatory = $False, HelpMessage = 'Output one row per container instead of per pod.')]
             [Switch]$Containers,
-            [Parameter(Mandatory=$False, Position = 3, ParameterSetName='AllNamespaces', HelpMessage = 'Retrieve pod metrics from every namespace.')]
+            [Parameter(Mandatory = $False, Position = 1, ParameterSetName="SpecificNamespaces", HelpMessage = 'The namespace to query. Required unless -AllNamespaces is used.')]
+            [ValidateScript(
+                { $_ -in (Get-CachedKubeNamespace) },
+                ErrorMessage = "Namespace '{0}' does not exist in the current context."
+            )]
+            [string]$Namespace = $Script:SelectedNamespace,
+            [Parameter(Mandatory = $False, ParameterSetName = 'AllNamespaces', HelpMessage = 'Retrieve pod metrics from every namespace.')]
             [Switch]$AllNamespaces,
-            [Parameter(Mandatory=$False, Position = 4, HelpMessage = 'Watch the metrics')]
+            [Parameter(Mandatory = $False, HelpMessage = 'Watch the metrics')]
             [Switch]$Watch,
-            [Parameter(Mandatory=$False, Position = 5, HelpMessage = 'The number of seconds between refreshes when -Watch is used.')]
+            [Parameter(Mandatory = $False, Position = 4, HelpMessage = 'The number of seconds between refreshes when -Watch is used.')]
             [ValidateRange(0.1, 3600)]
             [Double]$RefreshSeconds = 0.5
         )
 
-        DynamicParam
-            {
-                $DynamicParameterDictionary = [System.Management.Automation.RuntimeDefinedParameterDictionary]::new()
+        # DynamicParam
+        #     {
+        #         $DynamicParameterDictionary = [System.Management.Automation.RuntimeDefinedParameterDictionary]::new()
 
-                $NewDynamicParams = @{
-                    DynamicParameterDictionary = $DynamicParameterDictionary
-                }
+        #         $NewDynamicParams = @{
+        #             DynamicParameterDictionary = $DynamicParameterDictionary
+        #         }
 
-                $Namespaces = Get-KubeNamespace
+        #         $Namespaces = Get-KubeNamespace
 
-                $ParamList = @(
-                    @{
-                        ParameterName    = 'Namespace'
-                        ParameterType    = ([string])
-                        DefaultValue     = $Script:SelectedNamespace
-                        Mandatory        = $False
-                        ValidateSet      = [array]$Namespaces.Name
-                        HelpMessage      = 'The namespace to query. Required unless -AllNamespaces is used.'
-                        Position         = 1
-                    }
-                )
+        #         $ParamList = @(
+        #             @{
+        #                 ParameterName    = 'Namespace'
+        #                 ParameterType    = ([string])
+        #                 DefaultValue     = $Script:SelectedNamespace
+        #                 Mandatory        = $False
+        #                 ValidateSet      = [array]$Namespaces.Name
+        #                 HelpMessage      = 'The namespace to query. Required unless -AllNamespaces is used.'
+        #                 Position         = 1
+        #             }
+        #         )
 
-                ForEach($Param in $ParamList)
-                    {
-                        Add-DynamicParameter @NewDynamicParams @Param
-                    }
-                Return $DynamicParameterDictionary
-            }
+        #         ForEach($Param in $ParamList)
+        #             {
+        #                 Add-DynamicParameter @NewDynamicParams @Param
+        #             }
+        #         Return $DynamicParameterDictionary
+        #     }
 
         Begin
             {
                 [System.Collections.Generic.List[object]]$Output = @()
-                $Namespace = $DynamicParameterDictionary['Namespace'].Value
+                # $Namespace = $DynamicParameterDictionary['Namespace'].Value
 
                 If(-not $AllNamespaces -and [string]::IsNullOrWhiteSpace($Namespace))
                     {

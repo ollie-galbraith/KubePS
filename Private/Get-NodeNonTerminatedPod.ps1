@@ -13,7 +13,7 @@ Function Get-NodeNonTerminatedPod
         
         [CmdletBinding()]
         param(
-            [Parameter(Mandatory=$False)]
+            [Parameter(Mandatory = $False)]
             [object[]]$Pods,
             [Parameter(Mandatory=$True)]
             [object]$Node

@@ -16,7 +16,7 @@ Function Start-LogStreamer
         #>
         [CmdletBinding()]
         param(
-            [Parameter(Mandatory=$True, Position=0, HelpMessage='The log stream to read from.')]
+            [Parameter(Mandatory=$True, Position = 0, HelpMessage = 'The log stream to read from.')]
             [System.IO.StreamReader]$LogStream
         )
 

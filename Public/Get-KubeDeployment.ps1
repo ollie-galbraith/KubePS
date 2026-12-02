@@ -19,49 +19,55 @@ Function Get-KubeDeployment
         #>
         [CmdletBinding()]
         param(
-            [Parameter(Mandatory=$False, Position=0, HelpMessage='The deployment name or regular expression to match.')]
+            [Parameter(Mandatory = $False, Position = 0, HelpMessage = 'The deployment name or regular expression to match.')]
             [string]$Deployment,
-            [Parameter(Mandatory=$False, HelpMessage='Return the full Kubernetes deployment objects.')]
+            [Parameter(Mandatory = $False, Position = 1, HelpMessage = 'The namespace to set as the context for retrieving deployments.')]
+            [ValidateScript(
+                { $_ -in (Get-CachedKubeNamespace) },
+                ErrorMessage = "Namespace '{0}' does not exist in the current context."
+            )]
+            [string]$Namespace = $Script:SelectedNamespace,
+            [Parameter(Mandatory = $False, HelpMessage = 'Return the full Kubernetes deployment objects.')]
             [switch]$FullOutput
         )
 
-        DynamicParam
-            {
-                $DynamicParameterDictionary = [System.Management.Automation.RuntimeDefinedParameterDictionary]::new()
+        # DynamicParam
+        #     {
+        #         $DynamicParameterDictionary = [System.Management.Automation.RuntimeDefinedParameterDictionary]::new()
 
-                $NewDynamicParams = @{
-                    DynamicParameterDictionary = $DynamicParameterDictionary
-                }
+        #         $NewDynamicParams = @{
+        #             DynamicParameterDictionary = $DynamicParameterDictionary
+        #         }
 
-                $Namespaces = Get-KubeNamespace
+        #         $Namespaces = Get-KubeNamespace
 
-                $ParamList = @(
-                    @{
-                        ParameterName    = 'Namespace'
-                        ParameterType    = ([string])
-                        DefaultValue     = $Script:SelectedNamespace
-                        Mandatory        = $False
-                        ValidateSet      = [array]$Namespaces.Name
-                        HelpMessage      = 'The namespace to set as the context for retrieving deployments.'
-                        Position         = 1
-                        ParameterSetName = 'Namespace'
-                    }
-                )
+        #         $ParamList = @(
+        #             @{
+        #                 ParameterName    = 'Namespace'
+        #                 ParameterType    = ([string])
+        #                 DefaultValue     = $Script:SelectedNamespace
+        #                 Mandatory        = $False
+        #                 ValidateSet      = [array]$Namespaces.Name
+        #                 HelpMessage      = 'The namespace to set as the context for retrieving deployments.'
+        #                 Position         = 1
+        #                 ParameterSetName = 'Namespace'
+        #             }
+        #         )
 
-                ForEach($Param in $ParamList)
-                    {
-                        Add-DynamicParameter @NewDynamicParams @Param
-                    }
-                Return $DynamicParameterDictionary
-            }
+        #         ForEach($Param in $ParamList)
+        #             {
+        #                 Add-DynamicParameter @NewDynamicParams @Param
+        #             }
+        #         Return $DynamicParameterDictionary
+        #     }
 
         Begin
             {
                 [System.Collections.Generic.List[object]]$Output = @()
-                $Namespace = $DynamicParameterDictionary['Namespace'].Value
+                # $Namespace = $DynamicParameterDictionary['Namespace'].Value
                 If([string]::IsNullOrWhiteSpace($Namespace))
                     {
-                        Write-Error 'Specify -Namespace or use Set-SelectedNamespace.' -Category InvalidArgument
+                        Write-Error 'Specify -Namespace or use Set-KubeSelectedNamespace.' -Category InvalidArgument
                         Return
                     }
                 $DeploymentRegexed = -not [string]::IsNullOrEmpty($Deployment) -and [System.Text.RegularExpressions.Regex]::Escape($Deployment) -ne $Deployment

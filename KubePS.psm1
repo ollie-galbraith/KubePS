@@ -17,3 +17,24 @@ Catch
     {
         Write-Warning "KubePS: could not initialise the Kubernetes client: $_"
     }
+
+$NamespaceArgumentCompleter = @{
+    CommandName = @('Get-KubeDeployment', 'Get-KubeLog', 'Get-KubePod', 'Get-KubePodImage', 'Get-KubePodMetric', 'Get-KubeReplicaSet', 'Set-KubeSelectedNamespace', 'Start-KubePortForward')
+    ParameterName = 'Namespace'
+    ScriptBlock = {
+        param($CommandName, $ParameterName, $WordToComplete)
+        Get-CachedKubeNamespace | Where-Object { $_ -like "$WordToComplete*" }
+    }
+}
+
+$NodeArgumentCompleter = @{
+    CommandName = @('Get-KubeNodeAllocatedResource', 'Get-KubeNodeDescription', 'Get-KubeNodeMetric', 'Get-KubeNodePodResource', 'Get-KubePod')
+    ParameterName = 'Node'
+    ScriptBlock = {
+        param($CommandName, $ParameterName, $WordToComplete)
+        Get-CachedKubeNode | Where-Object { $_ -like "$WordToComplete*" }
+    }
+}
+
+Register-ArgumentCompleter @NamespaceArgumentCompleter
+Register-ArgumentCompleter @NodeArgumentCompleter

@@ -25,7 +25,7 @@ Function ConvertFrom-DescriptionFields
 
         [CmdletBinding()]
         param(
-            [Parameter(Mandatory=$True, Position=0, HelpMessage='The lines of text to convert from description fields.')]
+            [Parameter(Mandatory=$True, Position = 0, HelpMessage = 'The lines of text to convert from description fields.')]
             [string[]]$Lines
         )
 

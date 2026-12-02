@@ -12,13 +12,13 @@ Function Get-PodMetrics
         
         [CmdletBinding()]
         param(
-            [Parameter(Mandatory=$False, Position = 0, HelpMessage = 'The pod name or regular expression to match.')]
+            [Parameter(Mandatory = $False, Position = 0, HelpMessage = 'The pod name or regular expression to match.')]
             [string]$Pod,
-            [Parameter(Mandatory=$False, Position = 1, HelpMessage = 'The namespace to query. Required unless -AllNamespaces is used.')]
+            [Parameter(Mandatory = $False, Position = 1, HelpMessage = 'The namespace to query. Required unless -AllNamespaces is used.')]
             [string]$Namespace = $Script:SelectedNamespace,
-            [Parameter(Mandatory=$False, Position = 2, HelpMessage = 'Output one row per container instead of per pod.')]
+            [Parameter(Mandatory = $False, Position = 2, HelpMessage = 'Output one row per container instead of per pod.')]
             [switch]$Containers,
-            [Parameter(Mandatory=$False, Position = 3, ParameterSetName='AllNamespaces', HelpMessage = 'Retrieve pod metrics from every namespace.')]
+            [Parameter(Mandatory = $False, Position = 3, ParameterSetName = 'AllNamespaces', HelpMessage = 'Retrieve pod metrics from every namespace.')]
             [switch]$AllNamespaces
         )
 

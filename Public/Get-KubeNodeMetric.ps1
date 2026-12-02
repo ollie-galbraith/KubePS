@@ -19,11 +19,15 @@ Function Get-KubeNodeMetric
         #>
         [CmdletBinding()]
         param(
-            [Parameter(Mandatory=$False, Position = 0, HelpMessage = 'The node name or regular expression to match.')]
+            [Parameter(Mandatory = $False, Position = 0, HelpMessage = 'The node name or regular expression to match.')]
+            [ValidateScript(
+                { (Get-CachedKubeNode) -match $_ },
+                ErrorMessage = "No nodes matching '{0}' exist in the current context."
+            )]
             [String]$Node,
-            [Parameter(Mandatory=$False, Position = 1, HelpMessage = 'Watch the metrics')]
+            [Parameter(Mandatory = $False, HelpMessage = 'Watch the metrics')]
             [Switch]$Watch,
-            [Parameter(Mandatory=$False, Position = 2, HelpMessage = 'The number of seconds between refreshes when -Watch is used.')]
+            [Parameter(Mandatory = $False, Position = 2, HelpMessage = 'The number of seconds between refreshes when -Watch is used.')]
             [ValidateRange(0.1, 3600)]
             [Double]$RefreshSeconds = 0.5
         )

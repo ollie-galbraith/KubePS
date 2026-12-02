@@ -20,39 +20,46 @@ Function Set-KubeSelectedNamespace
         #>
         
         [CmdletBinding()]
-        param()
+        param(
+            [Parameter(Mandatory=$True, Position = 0, HelpMessage = 'The Kubernetes namespace to set as default')]
+            [ValidateScript(
+                { $_ -in (Get-CachedKubeNamespace) },
+                ErrorMessage = "Namespace '{0}' does not exist in the current context."
+            )]
+            [string]$Namespace
+        )
 
-        DynamicParam
-            {
-                $DynamicParameterDictionary = [System.Management.Automation.RuntimeDefinedParameterDictionary]::new()
+        # DynamicParam
+        #     {
+        #         $DynamicParameterDictionary = [System.Management.Automation.RuntimeDefinedParameterDictionary]::new()
 
-                $NewDynamicParams = @{
-                    DynamicParameterDictionary = $DynamicParameterDictionary
-                }
+        #         $NewDynamicParams = @{
+        #             DynamicParameterDictionary = $DynamicParameterDictionary
+        #         }
 
-                $Namespaces = Get-KubeNamespace
+        #         $Namespaces = Get-KubeNamespace
 
-                $ParamList = @(
-                    @{
-                        ParameterName    = 'Namespace'
-                        ParameterType    = ([string])
-                        Mandatory        = $true
-                        ValidateSet      = [array]$Namespaces.Name
-                        HelpMessage      = 'The Kubernetes namespace to set as default'
-                        Position         = 1
-                        ParameterSetName = 'Namespace'
-                    }
-                )
+        #         $ParamList = @(
+        #             @{
+        #                 ParameterName    = 'Namespace'
+        #                 ParameterType    = ([string])
+        #                 Mandatory        = $true
+        #                 ValidateSet      = [array]$Namespaces.Name
+        #                 HelpMessage      = 'The Kubernetes namespace to set as default'
+        #                 Position         = 1
+        #                 ParameterSetName = 'Namespace'
+        #             }
+        #         )
 
-                ForEach($Param in $ParamList)
-                    {
-                        Add-DynamicParameter @NewDynamicParams @Param
-                    }
-                Return $DynamicParameterDictionary
-            }
+        #         ForEach($Param in $ParamList)
+        #             {
+        #                 Add-DynamicParameter @NewDynamicParams @Param
+        #             }
+        #         Return $DynamicParameterDictionary
+        #     }
 
         Begin
             {
-                $Script:SelectedNamespace = $DynamicParameterDictionary['Namespace'].Value
+                $Script:SelectedNamespace = $Namespace
             }
     }

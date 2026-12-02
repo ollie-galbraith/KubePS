@@ -20,13 +20,19 @@ Function Start-KubePortForward
         #>
         [CmdletBinding()]
         param(
-            [Parameter(Mandatory=$true, Position = 1)]
+            [Parameter(Mandatory = $False, Position = 1, HelpMessage = 'The pod namespace.')]
+            [ValidateScript(
+                { $_ -in (Get-CachedKubeNamespace) },
+                ErrorMessage = "Namespace '{0}' does not exist in the current context."
+            )]
+            [string]$Namespace = $Script:SelectedNamespace,
+            [Parameter(Mandatory=$true, Position = 2, HelpMessage = 'The local port to forward.')]
             [ValidateRange(0, 65535)]
             [int]$LocalPort,
-            [Parameter(Mandatory=$true, Position = 2)]
+            [Parameter(Mandatory=$true, Position = 3, HelpMessage = 'The remote port to forward to.')]
             [ValidateRange(1, 65535)]
             [int]$RemotePort,
-            [Parameter(Mandatory=$False, Position = 3)]
+            [Parameter(Mandatory = $False, Position = 4, HelpMessage = 'The IP addresses to bind the local port to.')]
             [string[]]$Addresses = @('127.0.0.1')
         )
 
@@ -39,7 +45,7 @@ Function Start-KubePortForward
                 }
 
                 $Pods = Get-KubePod -AllNamespaces
-                $Namespaces = Get-KubeNamespace
+                # $Namespaces = Get-KubeNamespace
 
                 $ParamList = @(
                     @{
@@ -52,15 +58,15 @@ Function Start-KubePortForward
                         ValueFromPipelineByPropertyName = $True
                         HelpMessage                     = 'The pod to forward a local port to.'
                         Position                        = 0
-                    },
-                    @{
-                        ParameterName = 'Namespace'
-                        ParameterType = ([string])
-                        DefaultValue  = $Script:SelectedNamespace
-                        ValidateSet   = [array]$Namespaces.Name
-                        HelpMessage   = 'The pod namespace.'
-                        Position      = 4
                     }
+                    # @{
+                    #     ParameterName = 'Namespace'
+                    #     ParameterType = ([string])
+                    #     DefaultValue  = $Script:SelectedNamespace
+                    #     ValidateSet   = [array]$Namespaces.Name
+                    #     HelpMessage   = 'The pod namespace.'
+                    #     Position      = 4
+                    # }
                 )
 
                 ForEach($Param in $ParamList)
@@ -73,7 +79,7 @@ Function Start-KubePortForward
         Process
             {
                 $PodName = $DynamicParameterDictionary['Pod'].Value
-                $Namespace = $DynamicParameterDictionary['Namespace'].Value
+                # $Namespace = $DynamicParameterDictionary['Namespace'].Value
                 If([string]::IsNullOrWhiteSpace($Namespace))
                     {
                         Write-Error 'Specify -Namespace or use Set-KubeSelectedNamespace.' -Category InvalidArgument

@@ -19,45 +19,53 @@ Function Get-KubePodImage
         
         [CmdletBinding(DefaultParameterSetName="default")]
         param(
-            [Parameter(Mandatory=$False, ParameterSetName="AllNamespaces", HelpMessage="Returns images from pods in all namespaces")]
+            [Parameter(Mandatory = $False, Position = 0, HelpMessage = 'The pod name or regular expression to match.')]
+            [String]$Pod,
+            [Parameter(Mandatory = $False, Position = 1, ParameterSetName="SpecificNamespaces", HelpMessage = 'The namespace to set as the context for retrieving container images.')]
+            [ValidateScript(
+                { $_ -in (Get-CachedKubeNamespace) },
+                ErrorMessage = "Namespace '{0}' does not exist in the current context."
+            )]
+            [string]$Namespace = $Script:SelectedNamespace,
+            [Parameter(Mandatory = $False, ParameterSetName="AllNamespaces", HelpMessage="Returns images from pods in all namespaces")]
             [Switch]$AllNamespaces,
-            [Parameter(Mandatory=$False, HelpMessage="Excludes system based namespaces from output")]
+            [Parameter(Mandatory = $False, HelpMessage="Excludes system based namespaces from output")]
             [Switch]$ExcludeSystem
         )
 
-        DynamicParam
-            {
-                $DynamicParameterDictionary = [System.Management.Automation.RuntimeDefinedParameterDictionary]::new()
+        # DynamicParam
+        #     {
+        #         $DynamicParameterDictionary = [System.Management.Automation.RuntimeDefinedParameterDictionary]::new()
 
-                $NewDynamicParams = @{
-                    DynamicParameterDictionary = $DynamicParameterDictionary
-                }
+        #         $NewDynamicParams = @{
+        #             DynamicParameterDictionary = $DynamicParameterDictionary
+        #         }
 
-                $Namespaces = Get-KubeNamespace
+        #         $Namespaces = Get-KubeNamespace
 
-                $ParamList = @(
-                    @{
-                        ParameterName    = 'Namespace'
-                        ParameterType    = ([string])
-                        DefaultValue     = $Script:SelectedNamespace
-                        Mandatory        = $False
-                        ValidateSet      = [array]$Namespaces.Name
-                        HelpMessage      = 'The namespace to set as the context for retrieving container images.'
-                        Position         = 1
-                        ParameterSetName = 'Namespace'
-                    }
-                )
+        #         $ParamList = @(
+        #             @{
+        #                 ParameterName    = 'Namespace'
+        #                 ParameterType    = ([string])
+        #                 DefaultValue     = $Script:SelectedNamespace
+        #                 Mandatory        = $False
+        #                 ValidateSet      = [array]$Namespaces.Name
+        #                 HelpMessage      = 'The namespace to set as the context for retrieving container images.'
+        #                 Position         = 1
+        #                 ParameterSetName = 'Namespace'
+        #             }
+        #         )
 
-                ForEach($Param in $ParamList)
-                    {
-                        Add-DynamicParameter @NewDynamicParams @Param
-                    }
-                Return $DynamicParameterDictionary
-            }
+        #         ForEach($Param in $ParamList)
+        #             {
+        #                 Add-DynamicParameter @NewDynamicParams @Param
+        #             }
+        #         Return $DynamicParameterDictionary
+        #     }
 
         Begin
             {
-                $Namespace = $DynamicParameterDictionary['Namespace'].Value
+                # $Namespace = $DynamicParameterDictionary['Namespace'].Value
             }
 
         Process
@@ -65,6 +73,11 @@ Function Get-KubePodImage
                 $GetKubePodParams = @{
                     FullOutput = $True
                 }
+
+                If([string]::IsNullOrEmpty($Pod) -eq $false)
+                    {
+                        $GetKubePodParams['Pod'] = $Pod
+                    }
 
                 Switch($PSCmdlet.ParameterSetName)
                     {

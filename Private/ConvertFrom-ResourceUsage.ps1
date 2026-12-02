@@ -16,7 +16,7 @@ Function ConvertFrom-ResourceUsage
 
         [CmdletBinding()]
         param(
-            [Parameter(Mandatory=$True, Position=0, HelpMessage='The resource usage string to convert.')]
+            [Parameter(Mandatory=$True, Position = 0, HelpMessage = 'The resource usage string to convert.')]
             [string]$Text
         )
 

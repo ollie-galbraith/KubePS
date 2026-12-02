@@ -15,13 +15,13 @@ Function Start-MetricWatcher
         #>
         [CmdletBinding()]
         param(
-            [Parameter(Mandatory=$True, Position=0, HelpMessage='The name of the command that retrieves the metrics on each refresh.')]
+            [Parameter(Mandatory=$True, Position = 0, HelpMessage = 'The name of the command that retrieves the metrics on each refresh.')]
             [string]$MetricCommand,
-            [Parameter(Mandatory=$False, Position=1, HelpMessage='The parameters to splat to the metrics command on each refresh.')]
+            [Parameter(Mandatory = $False, Position = 1, HelpMessage = 'The parameters to splat to the metrics command on each refresh.')]
             [hashtable]$MetricParameters = @{},
-            [Parameter(Mandatory=$True, Position=2, HelpMessage='The title shown at the start of the header line.')]
+            [Parameter(Mandatory=$True, Position = 2, HelpMessage = 'The title shown at the start of the header line.')]
             [string]$Title,
-            [Parameter(Mandatory=$False, Position=3, HelpMessage='The number of seconds between refreshes.')]
+            [Parameter(Mandatory = $False, Position = 3, HelpMessage = 'The number of seconds between refreshes.')]
             [double]$RefreshSeconds = 0.5
         )
 

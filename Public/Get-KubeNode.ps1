@@ -19,13 +19,13 @@ Function Get-KubeNode
         #>
         [CmdletBinding()]
         param(
-            [Parameter(Mandatory=$false, Position = 0, HelpMessage = 'The name of the node to return. Supports Regex matching')]
+            [Parameter(Mandatory = $False, Position = 0, HelpMessage = 'The name of the node to return. Supports Regex matching')]
             [string]$Node,
-            [Parameter(Mandatory=$false, Position = 1)]
+            [Parameter(Mandatory = $False, Position = 1)]
             [ValidateSet('Wide', 'Detailed')]
             [Alias('Output')]
             [string]$OutputFormat,
-            [Parameter(Mandatory=$false)]
+            [Parameter(Mandatory = $False)]
             [Switch]$FullOutput
         )
 

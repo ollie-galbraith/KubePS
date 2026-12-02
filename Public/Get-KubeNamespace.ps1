@@ -23,7 +23,7 @@ function Get-KubeNamespace
         #>
         [CmdletBinding()]
         param(
-            [Parameter(Mandatory=$false, Position = 0, HelpMessage = 'A regular expression used to filter namespace names.')]
+            [Parameter(Mandatory = $False, Position = 0, HelpMessage = 'A regular expression used to filter namespace names.')]
             [string]$Namespace
         )
 

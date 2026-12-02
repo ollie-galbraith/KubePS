@@ -20,7 +20,7 @@ Function Resolve-KubeResourceAge
 
         [CmdletBinding()]
         param(
-            [Parameter(Mandatory=$True, Position=0, HelpMessage='The timestamp of the Kubernetes resource in ISO 8601 format')]
+            [Parameter(Mandatory=$True, Position = 0, HelpMessage = 'The timestamp of the Kubernetes resource in ISO 8601 format')]
             [String]$Timestamp
         )
 

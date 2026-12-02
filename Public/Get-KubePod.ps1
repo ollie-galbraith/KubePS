@@ -17,61 +17,73 @@ Function Get-KubePod
             Get-KubePod -AllNamespaces -Label app=frontend
             # Finds all pods matching the app=frontend label across every namespace.
         #>
-        [CmdletBinding(DefaultParameterSetName='Default')]
+        [CmdletBinding(DefaultParameterSetName = 'Default')]
         param(
-            [Parameter(Mandatory=$False, Position = 0, HelpMessage = 'The pod name or regular expression to match.')]
+            [Parameter(Mandatory = $False, Position = 0, HelpMessage = 'The pod name or regular expression to match.')]
             [string]$Pod,
-            [Parameter(Mandatory=$False, Position = 1, HelpMessage = 'The label to filter pods by.')]
+            [Parameter(Mandatory = $False, Position = 1, HelpMessage = 'The label to filter pods by.')]
             [string]$Label,
-            [Parameter(Mandatory=$False, Position = 2, HelpMessage = 'Output full pod information.')]
+            [Parameter(Mandatory = $False, Position = 2, ParameterSetName = 'Default', HelpMessage = 'The namespace to retrieve pods for.')]
+            [ValidateScript(
+                { $_ -in (Get-CachedKubeNamespace) },
+                ErrorMessage = "Namespace '{0}' does not exist in the current context."
+            )]
+            [string]$Namespace = $Script:SelectedNamespace,
+            [Parameter(Mandatory = $False, Position = 3, HelpMessage = 'The node to retrieve pods for.')]
+            [ValidateScript(
+                { $_ -in (Get-CachedKubeNode) },
+                ErrorMessage = "Node '{0}' does not exist in the current context."
+            )]
+            [string]$Node,
+            [Parameter(Mandatory = $False, HelpMessage = 'Output full pod information.')]
             [switch]$FullOutput,
-            [Parameter(Mandatory=$False, Position = 3, ParameterSetName='AllNamespaces', HelpMessage = 'Retrieve pods from every namespace.')]
+            [Parameter(Mandatory = $False, ParameterSetName = 'AllNamespaces', HelpMessage = 'Retrieve pods from every namespace.')]
             [switch]$AllNamespaces
         )
 
-        DynamicParam
-            {
-                $DynamicParameterDictionary = [System.Management.Automation.RuntimeDefinedParameterDictionary]::new()
+        # DynamicParam
+        #     {
+        #         $DynamicParameterDictionary = [System.Management.Automation.RuntimeDefinedParameterDictionary]::new()
 
-                $NewDynamicParams = @{
-                    DynamicParameterDictionary = $DynamicParameterDictionary
-                }
+        #         $NewDynamicParams = @{
+        #             DynamicParameterDictionary = $DynamicParameterDictionary
+        #         }
 
-                $Namespaces = Get-KubeNamespace
-                $Nodes = Get-KubeNode
+        #         $Namespaces = Get-KubeNamespace
+        #         $Nodes = Get-KubeNode
 
-                $ParamList = @(
-                    @{
-                        ParameterName    = 'Namespace'
-                        ParameterType    = ([string])
-                        DefaultValue     = $Script:SelectedNamespace
-                        Mandatory        = $False
-                        ValidateSet      = [array]$Namespaces.Name
-                        HelpMessage      = 'The namespace to query. Required unless -AllNamespaces is used.'
-                        Position         = 1
-                    },
-                    @{
-                        ParameterName    = 'Node'
-                        ParameterType    = ([string])
-                        Mandatory        = $False
-                        ValidateSet      = [array]$Nodes.Name
-                        HelpMessage      = 'The Nodes to query'
-                        Position         = 1
-                    }
-                )
+        #         $ParamList = @(
+        #             @{
+        #                 ParameterName    = 'Namespace'
+        #                 ParameterType    = ([string])
+        #                 DefaultValue     = $Script:SelectedNamespace
+        #                 Mandatory        = $False
+        #                 ValidateSet      = [array]$Namespaces.Name
+        #                 HelpMessage      = 'The namespace to query. Required unless -AllNamespaces is used.'
+        #                 Position         = 1
+        #             },
+        #             @{
+        #                 ParameterName    = 'Node'
+        #                 ParameterType    = ([string])
+        #                 Mandatory        = $False
+        #                 ValidateSet      = [array]$Nodes.Name
+        #                 HelpMessage      = 'The Nodes to query'
+        #                 Position         = 1
+        #             }
+        #         )
 
-                ForEach($Param in $ParamList)
-                    {
-                        Add-DynamicParameter @NewDynamicParams @Param
-                    }
-                Return $DynamicParameterDictionary
-            }
+        #         ForEach($Param in $ParamList)
+        #             {
+        #                 Add-DynamicParameter @NewDynamicParams @Param
+        #             }
+        #         Return $DynamicParameterDictionary
+        #     }
         
         Begin
             {
                 [System.Collections.Generic.List[object]]$Output = @()
-                $Namespace = $DynamicParameterDictionary['Namespace'].Value
-                $Node = $DynamicParameterDictionary['Node'].Value
+                # $Namespace = $DynamicParameterDictionary['Namespace'].Value
+                # $Node = $DynamicParameterDictionary['Node'].Value
             
                 If((-not $AllNamespaces -and ([String]::IsNullOrEmpty($Label))) -and [string]::IsNullOrWhiteSpace($Namespace))
                     {
@@ -159,7 +171,7 @@ Function Get-KubePod
                                 Continue
                             }
 
-                        Write-Verbose "Pod $($PodItem.Metadata.Name) retrieved from $($PodItem.Metadata.NamespaceProperty) namespace"
+                        Write-Verbose "Pod '$($PodItem.Metadata.Name)' retrieved from '$($PodItem.Metadata.NamespaceProperty)' namespace"
 
                         If($FullOutput)
                             {

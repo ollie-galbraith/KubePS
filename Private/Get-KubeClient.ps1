@@ -56,6 +56,15 @@ Function Get-KubeClient
                 $KubeConfig = Get-KubeConfig
                 $Configuration = [k8s.KubernetesClientConfiguration]::BuildConfigFromConfigObject($KubeConfig, $ContextStamp, $null)
             }
+
+        If([Environment]::GetEnvironmentVariable('KUBEPS_DISABLE_COMPRESSION') -ne $true)
+            {
+                $Configuration.FirstMessageHandlerSetup = [Action[System.Net.Http.SocketsHttpHandler]]{
+                    param($Handler)
+                    $Handler.AutomaticDecompression = [System.Net.DecompressionMethods]::GZip
+                }
+            }
+
         $NewClient = [k8s.Kubernetes]::new($Configuration)
 
         If($null -ne $Script:KubePSDirectClient)

@@ -19,49 +19,55 @@ Function Get-KubeReplicaSet
         #>
         [CmdletBinding()]
         param(
-            [Parameter(Mandatory=$false, Position = 0, HelpMessage = 'The replica set name or regular expression to match.')]
+            [Parameter(Mandatory = $False, Position = 0, HelpMessage = 'The replica set name or regular expression to match.')]
             [string]$ReplicaSet,
-            [Parameter(Mandatory=$false, HelpMessage = 'Include replica sets with zero desired replicas.')]
+            [Parameter(Mandatory = $False, Position = 1, HelpMessage = 'The namespace to query. Required unless -AllNamespaces is used.')]
+            [ValidateScript(
+                { $_ -in (Get-CachedKubeNamespace) },
+                ErrorMessage = "Namespace '{0}' does not exist in the current context."
+            )]
+            [string]$Namespace = $Script:SelectedNamespace,
+            [Parameter(Mandatory = $False, HelpMessage = 'Include replica sets with zero desired replicas.')]
             [switch]$All
         )
 
-        DynamicParam
-            {
-                $DynamicParameterDictionary = [System.Management.Automation.RuntimeDefinedParameterDictionary]::new()
+        # DynamicParam
+        #     {
+        #         $DynamicParameterDictionary = [System.Management.Automation.RuntimeDefinedParameterDictionary]::new()
 
-                $NewDynamicParams = @{
-                    DynamicParameterDictionary = $DynamicParameterDictionary
-                }
+        #         $NewDynamicParams = @{
+        #             DynamicParameterDictionary = $DynamicParameterDictionary
+        #         }
 
-                $Namespaces = Get-KubeNamespace
+        #         $Namespaces = Get-KubeNamespace
 
-                $ParamList = @(
-                    @{
-                        ParameterName    = 'Namespace'
-                        ParameterType    = ([string])
-                        DefaultValue     = $Script:SelectedNamespace
-                        Mandatory        = $False
-                        ValidateSet      = [array]$Namespaces.Name
-                        HelpMessage      = 'The namespace to set as the context for retrieving deployments.'
-                        Position         = 1
-                        ParameterSetName = 'Namespace'
-                    }
-                )
+        #         $ParamList = @(
+        #             @{
+        #                 ParameterName    = 'Namespace'
+        #                 ParameterType    = ([string])
+        #                 DefaultValue     = $Script:SelectedNamespace
+        #                 Mandatory        = $False
+        #                 ValidateSet      = [array]$Namespaces.Name
+        #                 HelpMessage      = 'The namespace to set as the context for retrieving deployments.'
+        #                 Position         = 1
+        #                 ParameterSetName = 'Namespace'
+        #             }
+        #         )
 
-                ForEach($Param in $ParamList)
-                    {
-                        Add-DynamicParameter @NewDynamicParams @Param
-                    }
-                Return $DynamicParameterDictionary
-            }
+        #         ForEach($Param in $ParamList)
+        #             {
+        #                 Add-DynamicParameter @NewDynamicParams @Param
+        #             }
+        #         Return $DynamicParameterDictionary
+        #     }
 
         Begin
             {
                 [System.Collections.Generic.List[object]]$Output = @()
-                $Namespace = $DynamicParameterDictionary['Namespace'].Value
+                # $Namespace = $DynamicParameterDictionary['Namespace'].Value
                 If([string]::IsNullOrWhiteSpace($Namespace))
                     {
-                        Write-Error 'Specify -Namespace or use Set-SelectedNamespace.' -Category InvalidArgument
+                        Write-Error 'Specify -Namespace or use Set-KubeSelectedNamespace.' -Category InvalidArgument
                         Return
                     }
                 $ReplicaSetRegexed = -not [string]::IsNullOrEmpty($ReplicaSet) -and [System.Text.RegularExpressions.Regex]::Escape($ReplicaSet) -ne $ReplicaSet

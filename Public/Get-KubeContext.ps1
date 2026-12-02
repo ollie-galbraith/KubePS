@@ -19,7 +19,7 @@ Function Get-KubeContext
         #>
         [CmdletBinding()]
         param(
-            [Parameter(Mandatory=$False, HelpMessage='Return the context selected for the current KubePS session.')]
+            [Parameter(Mandatory = $False, HelpMessage = 'Return the context selected for the current KubePS session.')]
             [switch]$Current
         )
 

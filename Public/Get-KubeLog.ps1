@@ -21,58 +21,63 @@ Function Get-KubeLog
             Get-KubeLog -Pod api -Namespace default -Follow -Since '30m'
             # Streams new log output continuously from the past 30 minutes until the stream is stopped.
         #>
-        [CmdletBinding(DefaultParameterSetName = 'Default')]
+        [CmdletBinding(DefaultParameterSetName = 'Pod')]
         param(
-            [Parameter(Mandatory=$False, ParameterSetName='Pod', Position=1, HelpMessage='The pod to retrieve logs for.')]
+            [Parameter(Mandatory = $True, ParameterSetName = 'Pod', Position = 1, HelpMessage = 'The pod to retrieve logs for.')]
             [string]$Pod,
-            [Parameter(Mandatory=$False, ParameterSetName='Label', Position=1, HelpMessage='The label to filter pods by.')]
+            [Parameter(Mandatory = $True, ParameterSetName = 'Label', Position = 1, HelpMessage = 'The label to filter pods by.')]
             [string]$Label,
-
-            [Parameter(Mandatory=$False, Position=1, HelpMessage='The container to retrieve logs for.')]
+            [Parameter(Mandatory = $False, Position = 2, HelpMessage = 'The namespace to retrieve logs for.')]
+            [ValidateScript(
+                { $_ -in (Get-CachedKubeNamespace) },
+                ErrorMessage = "Namespace '{0}' does not exist in the current context."
+            )]
+            [string]$Namespace = $Script:SelectedNamespace,
+            [Parameter(Mandatory = $False, Position = 3, HelpMessage = 'The container to retrieve logs for.')]
             [string]$Container,
-            [Parameter(Mandatory=$False, HelpMessage='Retrieve logs from the previous instance of the container.')]
+            [Parameter(Mandatory = $False, HelpMessage = 'Retrieve logs from the previous instance of the container.')]
             [switch]$Previous,
-            [Parameter(Mandatory=$False, HelpMessage='The time duration to retrieve logs for. Example: 1h, 30m, 15s.')]
+            [Parameter(Mandatory = $False, HelpMessage = 'The time duration to retrieve logs for. Example: 1h, 30m, 15s.')]
             [ValidatePattern('^\d+[smhd]$')]
             [String]$Since,
-            [Parameter(Mandatory=$False, HelpMessage='The number of lines to retrieve from the end of the log.')]
+            [Parameter(Mandatory = $False, HelpMessage = 'The number of lines to retrieve from the end of the log.')]
             [int]$TailLines = $null,
-            [Parameter(Mandatory=$False, HelpMessage='Output the logs with timestamps.')]
+            [Parameter(Mandatory = $False, HelpMessage = 'Output the logs with timestamps.')]
             [switch]$Timestamps,
-            [Parameter(Mandatory=$False, HelpMessage='Follow the log output.')]
+            [Parameter(Mandatory = $False, HelpMessage = 'Follow the log output.')]
             [switch]$Follow,
-            [Parameter(Mandatory=$False, HelpMessage='Return the logs as a single string rather than an array of lines.')]
+            [Parameter(Mandatory = $False, HelpMessage = 'Return the logs as a single string rather than an array of lines.')]
             [switch]$AsString
         )
 
-        DynamicParam
-            {
-                $DynamicParameterDictionary = [System.Management.Automation.RuntimeDefinedParameterDictionary]::new()
+        # DynamicParam
+        #     {
+        #         $DynamicParameterDictionary = [System.Management.Automation.RuntimeDefinedParameterDictionary]::new()
 
-                $NewDynamicParams = @{
-                    DynamicParameterDictionary = $DynamicParameterDictionary
-                }
+        #         $NewDynamicParams = @{
+        #             DynamicParameterDictionary = $DynamicParameterDictionary
+        #         }
 
-                $Namespaces = Get-KubeNamespace
+        #         $Namespaces = Get-KubeNamespace
 
-                $ParamList = @(
-                    @{
-                        ParameterName    = 'Namespace'
-                        ParameterType    = ([string])
-                        DefaultValue     = $Script:SelectedNamespace
-                        Mandatory        = $False
-                        ValidateSet      = [array]$Namespaces.Name
-                        HelpMessage      = 'The namespace to set as the context for retrieving pod logs.'
-                        Position         = 3
-                    }
-                )
+        #         $ParamList = @(
+        #             @{
+        #                 ParameterName    = 'Namespace'
+        #                 ParameterType    = ([string])
+        #                 DefaultValue     = $Script:SelectedNamespace
+        #                 Mandatory        = $False
+        #                 ValidateSet      = [array]$Namespaces.Name
+        #                 HelpMessage      = 'The namespace to set as the context for retrieving pod logs.'
+        #                 Position         = 3
+        #             }
+        #         )
 
-                ForEach($Param in $ParamList)
-                    {
-                        Add-DynamicParameter @NewDynamicParams @Param
-                    }
-                Return $DynamicParameterDictionary
-            }
+        #         ForEach($Param in $ParamList)
+        #             {
+        #                 Add-DynamicParameter @NewDynamicParams @Param
+        #             }
+        #         Return $DynamicParameterDictionary
+        #     }
 
         Begin
             {
@@ -92,7 +97,7 @@ Function Get-KubeLog
 
         Process
             {
-                $Namespace = $DynamicParameterDictionary['Namespace'].Value
+                # $Namespace = $DynamicParameterDictionary['Namespace'].Value
 
                 $GetPodParams = @{
                     FullOutput = $True
@@ -103,7 +108,7 @@ Function Get-KubeLog
                             {
                                 If([string]::IsNullOrWhiteSpace($Namespace))
                                     {
-                                        Write-Error 'Specify -Namespace or use Set-SelectedNamespace.' -Category InvalidArgument
+                                        Write-Error 'Specify -Namespace or use Set-KubeSelectedNamespace.' -Category InvalidArgument
                                         Return
                                     }
 

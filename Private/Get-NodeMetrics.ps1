@@ -15,7 +15,7 @@ Function Get-NodeMetrics
         #>
         [CmdletBinding()]
         param(
-            [Parameter(Mandatory=$False, Position = 0, HelpMessage = 'The node name or regular expression to match.')]
+            [Parameter(Mandatory = $False, Position = 0, HelpMessage = 'The node name or regular expression to match.')]
             [string]$Node
         )
 

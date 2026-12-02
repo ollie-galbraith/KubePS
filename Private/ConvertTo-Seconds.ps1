@@ -20,7 +20,7 @@ Function ConvertTo-Seconds
 
         [CmdletBinding()]
         param(
-            [Parameter(Mandatory=$True, Position=0, HelpMessage='The time duration string to convert.')]
+            [Parameter(Mandatory=$True, Position = 0, HelpMessage = 'The time duration string to convert.')]
             [ValidatePattern('^\d+[smhd]$')]
             [string]$Duration
         )

@@ -19,41 +19,48 @@ Function Get-KubeNodePodResource
         #>
         [CmdletBinding()]
         param(
-            [Parameter(Mandatory=$False)]
-            [string[]]$Pod
+            [Parameter(Mandatory = $False, Position = 1, ValueFromPipelineByPropertyName = $True, HelpMessage = 'The pod(s) to retrieve')]
+            [string[]]$Pod,
+            [Parameter(Mandatory=$True, Position = 2, ValueFromPipeline = $True, ValueFromPipelineByPropertyName = $True, HelpMessage = 'The name of the node to retrieve non-terminated pods for.')]
+            [Alias('Name')]
+            [ValidateScript(
+                { $_ -in (Get-CachedKubeNode) },
+                ErrorMessage = "Node '{0}' does not exist in the current context."
+            )]
+            [string[]]$Node
         )
 
-        DynamicParam
-            {
-                $DynamicParameterDictionary = [System.Management.Automation.RuntimeDefinedParameterDictionary]::new()
+        # DynamicParam
+        #     {
+        #         $DynamicParameterDictionary = [System.Management.Automation.RuntimeDefinedParameterDictionary]::new()
 
-                $NewDynamicParams = @{
-                    DynamicParameterDictionary = $DynamicParameterDictionary
-                }
+        #         $NewDynamicParams = @{
+        #             DynamicParameterDictionary = $DynamicParameterDictionary
+        #         }
 
-                $Nodes = Get-KubeNode
+        #         $Nodes = Get-KubeNode
 
-                $ParamList = @(
-                    @{
-                        ParameterName                   = 'Node'
-                        ParameterType                   = ([string[]])
-                        Mandatory                       = $True
-                        ValidateSet                     = [array]$Nodes.Name
-                        Alias                           = 'Name'
-                        ValueFromPipeline               = $True
-                        ValueFromPipelineByPropertyName = $True
-                        HelpMessage                     = 'The name of the node to retrieve non-terminated pods for.'
-                        Position                        = 0
-                        ParameterSetName                = 'Node'
-                    }
-                )
+        #         $ParamList = @(
+        #             @{
+        #                 ParameterName                   = 'Node'
+        #                 ParameterType                   = ([string[]])
+        #                 Mandatory                       = $True
+        #                 ValidateSet                     = [array]$Nodes.Name
+        #                 Alias                           = 'Name'
+        #                 ValueFromPipeline               = $True
+        #                 ValueFromPipelineByPropertyName = $True
+        #                 HelpMessage                     = 'The name of the node to retrieve non-terminated pods for.'
+        #                 Position                        = 0
+        #                 ParameterSetName                = 'Node'
+        #             }
+        #         )
 
-                ForEach($Param in $ParamList)
-                    {
-                        Add-DynamicParameter @NewDynamicParams @Param
-                    }
-                Return $DynamicParameterDictionary
-            }
+        #         ForEach($Param in $ParamList)
+        #             {
+        #                 Add-DynamicParameter @NewDynamicParams @Param
+        #             }
+        #         Return $DynamicParameterDictionary
+        #     }
 
         Begin
             {
@@ -62,14 +69,14 @@ Function Get-KubeNodePodResource
             }
         Process
             {
-                ForEach($NodeName in $DynamicParameterDictionary['Node'].Value)
+                ForEach($NodeName in $Node)
                     {
                         $NodeNames.Add($NodeName)
                     }
             }
         End
             {
-                $NodePods = Get-KubeNodeDescription -Node $NodeName | Select-Object -ExpandProperty NonTerminatedPods
+                $NodePods = Get-KubeNodeDescription -Node $NodeNames | Select-Object -ExpandProperty NonTerminatedPods
                 ForEach($NodePod in $NodePods)
                     {
                         If($Pod.Count -eq 0)
@@ -83,6 +90,7 @@ Function Get-KubeNodePodResource
                                 If($NodePod.Name -match $RequestedPod)
                                     {
                                         $Output.Add($NodePod)
+                                        Break
                                     }
                             }
                     }

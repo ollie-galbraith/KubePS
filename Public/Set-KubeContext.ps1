@@ -57,6 +57,8 @@ Function Set-KubeContext
                 Try
                     {
                         Get-KubeClient | Out-Null
+                        $Script:NamespaceCache = $Null
+                        $Script:NodeCache = $Null
                     }
                 Catch
                     {

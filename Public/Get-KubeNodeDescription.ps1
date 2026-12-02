@@ -18,39 +18,47 @@ Function Get-KubeNodeDescription
             # Displays how much CPU and memory requests/limits are currently used by workloads on that node.
         #>
         [CmdletBinding()]
-        param()
+        param(
+            [Parameter(Mandatory=$True, Position = 1, ValueFromPipeline = $True, ValueFromPipelineByPropertyName = $True, HelpMessage = 'The node to describe')]
+            [Alias('Name')]
+            [ValidateScript(
+                { $_ -in (Get-CachedKubeNode) },
+                ErrorMessage = "Node '{0}' does not exist in the current context."
+            )]
+            [string[]]$Node
+        )
 
-        DynamicParam
-            {
-                $DynamicParameterDictionary = [System.Management.Automation.RuntimeDefinedParameterDictionary]::new()
+        # DynamicParam
+        #     {
+        #         $DynamicParameterDictionary = [System.Management.Automation.RuntimeDefinedParameterDictionary]::new()
 
-                $NewDynamicParams = @{
-                    DynamicParameterDictionary = $DynamicParameterDictionary
-                }
+        #         $NewDynamicParams = @{
+        #             DynamicParameterDictionary = $DynamicParameterDictionary
+        #         }
 
-                $Nodes = Get-KubeNode
+        #         $Nodes = Get-KubeNode
 
-                $ParamList = @(
-                    @{
-                        ParameterName                   = 'Node'
-                        ParameterType                   = ([string[]])
-                        Mandatory                       = $True
-                        ValidateSet                     = [array]$Nodes.Name
-                        Alias                           = 'Name'
-                        ValueFromPipeline               = $True
-                        ValueFromPipelineByPropertyName = $True
-                        HelpMessage                     = 'The node to describe'
-                        Position                        = 1
-                        ParameterSetName                = 'Node'
-                    }
-                )
+        #         $ParamList = @(
+        #             @{
+        #                 ParameterName                   = 'Node'
+        #                 ParameterType                   = ([string[]])
+        #                 Mandatory                       = $True
+        #                 ValidateSet                     = [array]$Nodes.Name
+        #                 Alias                           = 'Name'
+        #                 ValueFromPipeline               = $True
+        #                 ValueFromPipelineByPropertyName = $True
+        #                 HelpMessage                     = 'The node to describe'
+        #                 Position                        = 1
+        #                 ParameterSetName                = 'Node'
+        #             }
+        #         )
 
-                ForEach($Param in $ParamList)
-                    {
-                        Add-DynamicParameter @NewDynamicParams @Param
-                    }
-                Return $DynamicParameterDictionary
-            }
+        #         ForEach($Param in $ParamList)
+        #             {
+        #                 Add-DynamicParameter @NewDynamicParams @Param
+        #             }
+        #         Return $DynamicParameterDictionary
+        #     }
 
         Begin
             {
@@ -58,8 +66,7 @@ Function Get-KubeNodeDescription
             }
         Process
             {
-                $NodeValues = $DynamicParameterDictionary['Node'].Value
-                ForEach($NodeName in $NodeValues) { $NodeNames.Add($NodeName) }
+                ForEach($NodeName in $Node) { $NodeNames.Add($NodeName) }
             }
         End
             {
