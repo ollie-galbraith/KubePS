@@ -19,7 +19,7 @@ Catch
     }
 
 $NamespaceArgumentCompleter = @{
-    CommandName = @('Get-KubeDeployment', 'Get-KubeLog', 'Get-KubePod', 'Get-KubePodImage', 'Get-KubePodMetric', 'Get-KubeReplicaSet', 'Set-KubeSelectedNamespace', 'Start-KubePortForward')
+    CommandName = @('Get-KubeDeployment', 'Get-KubeLog', 'Get-KubePod', 'Get-KubePodImage', 'Get-KubePodMetric', 'Get-KubeReplicaSet', 'Search-KubeLog','Set-KubeSelectedNamespace', 'Start-KubePortForward')
     ParameterName = 'Namespace'
     ScriptBlock = {
         param($CommandName, $ParameterName, $WordToComplete)

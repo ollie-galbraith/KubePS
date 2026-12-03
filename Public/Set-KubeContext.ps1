@@ -56,9 +56,9 @@ Function Set-KubeContext
                 $Script:KubePSContext = $DynamicParameterDictionary['Context'].Value
                 Try
                     {
-                        Get-KubeClient | Out-Null
                         $Script:NamespaceCache = $Null
                         $Script:NodeCache = $Null
+                        Get-KubeClient | Out-Null
                     }
                 Catch
                     {

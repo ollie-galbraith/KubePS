@@ -22,6 +22,7 @@ KubePS provides PowerShell commands for inspecting and troubleshooting Kubernete
 - [Get-KubeReplicaSet](docs/cmdlets/Get-KubeReplicaSet.md)
 - [Get-KubeSelectedNamespace](docs/cmdlets/Get-KubeSelectedNamespace.md)
 - [Resolve-KubeResourceAge](docs/cmdlets/Resolve-KubeResourceAge.md)
+- [Search-KubeLog](docs/cmdlets/Search-KubeLog.md)
 - [Set-KubeContext](docs/cmdlets/Set-KubeContext.md)
 - [Set-KubeSelectedNamespace](docs/cmdlets/Set-KubeSelectedNamespace.md)
 - [Start-KubePortForward](docs/cmdlets/Start-KubePortForward.md)
